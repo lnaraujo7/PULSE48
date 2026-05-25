@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PULSE48 - Condutores e Logística Local</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body class="theme-dark">
+
+  <div class="ambient"></div>
+
+  <header class="global-navbar glass animate-blur">
+    <div class="nav-brand">
+      <img src="Pulse.png" alt="Pulse48" class="brand-logo-img">
+      <div>
+        <span class="region-tag"><i class="fa-solid fa-location-dot"></i> Exclusivo Imbituba</span>
+      </div>
+    </div>
+    
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir Opções">
+      <span class="line"></span>
+      <span class="line"></span>
+      <span class="line"></span>
+    </button>
+  </header>
+
+  <nav class="nav-drawer" id="navDrawer">
+    <div class="drawer-top-content">
+      <div class="drawer-header">
+        <h3>Menu PULSE48</h3>
+      </div>
+      <div class="drawer-content">
+        <div class="theme-switch-container">
+          <span>Tema do App</span>
+          <div class="theme-switch">
+            <button id="btn-theme-dark" class="active"><i class="fa-solid fa-moon"></i> Escuro</button>
+            <button id="btn-theme-light"><i class="fa-solid fa-sun"></i> Claro</button>
+          </div>
+        </div>
+        <hr style="border:0; border-top:1px solid var(--border-color); margin:15px 0;">
+        <div class="drawer-item" data-target="complaints"><i class="fa-solid fa-triangle-exclamation"></i> Reclame Aqui</div>
+        <div class="drawer-item" data-target="admin"><i class="fa-solid fa-lock"></i> Terminal ADM</div>
+      </div>
+    </div>
+
+    <div class="drawer-footer-about glass">
+      <h4>Sobre Nós</h4>
+      <p>O PULSE48 é uma iniciativa local focada em fortalecer a logística urbana e o transporte alternativo em Imbituba, conectando passageiros e comércios direto aos condutores, sem intermediários.</p>
+    </div>
+  </nav>
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <main class="app-container">
+
+    <section id="view-home" class="app-view">
+      <div class="hero-section">
+        <h1>PULSE48</h1>
+        <p>Conexão direta com motoristas, mototáxis e serviços de entregas em Imbituba.</p>
+      </div>
+
+      <div class="category-filters">
+        <button class="category-filter-btn active" data-filter="all"><i class="fa-solid fa-layer-group"></i> Todos</button>
+        <button class="category-filter-btn" data-filter="car"><i class="fa-solid fa-car"></i> Carros</button>
+        <button class="category-filter-btn" data-filter="moto-taxi"><i class="fa-solid fa-motorcycle"></i> Moto Táxi</button>
+        <button class="category-filter-btn" data-filter="delivery"><i class="fa-solid fa-box-open"></i> Entregas</button>
+      </div>
+
+      <div class="search-box glass">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="searchInput" placeholder="Buscar por nome, veículo ou bairro...">
+      </div>
+
+      <div class="drivers-grid"></div>
+    </section>
+
+    <section id="view-favorites" class="app-view hidden-view">
+      <div class="section-title">
+        <h2>Seus Favoritos</h2>
+        <p>Prestadores salvos por você para acesso rápido.</p>
+      </div>
+      <div class="search-box glass">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="searchInput" placeholder="Filtrar entre seus favoritos...">
+      </div>
+      <div class="drivers-grid"></div>
+    </section>
+
+    <section id="view-complaints" class="app-view hidden-view">
+      <div class="section-title">
+        <h2>Reclame Aqui</h2>
+        <p>Canal direto para reporte de incidentes ou sugestões sobre o serviço.</p>
+      </div>
+      <form id="complaintForm" class="glass-form glass">
+        <div class="form-group">
+          <label for="complaint-author">Seu Nome / Identificação</label>
+          <input type="text" id="complaint-author" required placeholder="Ex: João Silva ou Anônimo">
+        </div>
+        <div class="form-group">
+          <label for="complaint-text">Relato Detalhado da Ocorrência</label>
+          <textarea id="complaint-text" rows="5" required placeholder="Descreva o ocorrido com detalhes..."></textarea>
+        </div>
+        <button type="submit" id="btnSubmitComplaint" class="submit-btn"><i class="fa-solid fa-paper-plane"></i> Enviar Protocolo</button>
+      </form>
+    </section>
+
+    <section id="view-profile" class="app-view hidden-view">
+      <div id="box-auth">
+        <div id="login-card" class="glass-form glass">
+          <h3>Acesso ao Sistema</h3>
+          <p style="color:var(--text-soft); font-size:0.8rem; margin-bottom:15px;">Insira seus dados cadastrais.</p>
+          <form id="loginForm">
+            <div class="form-group">
+              <label>CPF</label>
+              <input type="text" id="login-cpf" class="cpf-mask" required placeholder="000.000.000-00">
+            </div>
+            <div class="form-group">
+              <label>Senha</label>
+              <input type="password" id="login-password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="submit-btn">Entrar no Painel</button>
+            <p style="text-align:center; margin-top:15px; font-size:0.85rem; color:var(--text-soft);">
+              Não possui cadastro? <span id="go-to-register" style="color:#22c55e; cursor:pointer; font-weight:600;">Cadastre-se aqui</span>
+            </p>
+          </form>
+        </div>
+
+        <div id="signup-card" class="glass-form glass hidden-view">
+          <h3>Inscrição de Prestador</h3>
+          <p style="color:var(--text-soft); font-size:0.8rem; margin-bottom:10px;">Preencha os dados obrigatórios.</p>
+          <form id="driverForm">
+            <div class="form-group">
+              <label>Nome Completo</label>
+              <input type="text" id="name" required placeholder="Ex: Lucian Araujo">
+            </div>
+            <div class="form-row-grid">
+              <div class="form-group">
+                <label>CPF</label>
+                <input type="text" id="cpf" class="cpf-mask" required placeholder="000.000.000-00">
+              </div>
+              <div class="form-group">
+                <label>Registro CNH</label>
+                <input type="text" id="cnh" required placeholder="Apenas números">
+              </div>
+            </div>
+            <div class="form-row-grid">
+              <div class="form-group">
+                <label>Senha de Acesso</label>
+                <input type="password" id="password" required placeholder="Crie uma senha">
+              </div>
+              <div class="form-group">
+                <label>Modalidade</label>
+                <select id="category" required>
+                  <option value="car">Carro</option>
+                  <option value="moto-taxi">Moto Táxi</option>
+                  <option value="delivery">Entregas</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>WhatsApp (Com DDD)</label>
+              <input type="tel" id="phone" required placeholder="48999999999">
+            </div>
+            <div class="form-group">
+              <label>Veículo / Modelo</label>
+              <input type="text" id="vehicle" required placeholder="Ex: Gol G5">
+            </div>
+            <div class="form-row-grid">
+              <div class="form-group">
+                <label>Cor</label>
+                <input type="text" id="vehicle-color" required placeholder="Prata">
+              </div>
+              <div class="form-group">
+                <label>Placa</label>
+                <input type="text" id="vehicle-plate" required placeholder="MMM4025" style="text-transform: uppercase;">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Bairro de Atuação Principal</label>
+              <input type="text" id="location" required placeholder="Ex: Vila Nova">
+            </div>
+            <div class="form-group">
+              <label>Foto de Perfil Profissional</label>
+              <div class="custom-file-upload">
+                <input type="file" id="photo-file" accept="image/*">
+                <label for="photo-file"><i class="fa-solid fa-camera"></i> Selecionar Imagem</label>
+                <span id="file-name-fallback">Nenhuma imagem selecionada</span>
+              </div>
+            </div>
+            <button type="submit" id="btnSubmitSignup" class="submit-btn" style="background:#16a34a; margin-top: 10px;"><i class="fa-solid fa-check"></i> Enviar Inscrição</button>
+            <p style="text-align:center; margin-top:12px; font-size:0.85rem; color:var(--text-soft);">
+              Já tem cadastro? <span id="go-to-login" style="color:#22c55e; cursor:pointer; font-weight:600;">Fazer Login</span>
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <div id="box-profile" class="glass-form glass hidden-view">
+        <div class="profile-header">
+          <img id="profile-preview-img" src="" alt="Sua Foto">
+          <div>
+            <h3 id="profile-welcome-name">Seu Painel</h3>
+            <p style="font-size:0.8rem; color:var(--text-soft);">Gerenciamento em nuvem.</p>
+          </div>
+        </div>
+        
+        <div id="profile-status-banner" class="status-banner">
+          <p id="profile-status-text"></p>
+        </div>
+
+        <form id="updateProfileForm" style="margin-top:20px;">
+          <div class="form-group">
+            <label>Modalidade Operacional</label>
+            <select id="update-category">
+              <option value="car">Carro</option>
+              <option value="moto-taxi">Moto Táxi</option>
+              <option value="delivery">Entregas</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Bairro de Atuação</label>
+            <input type="text" id="update-location" required>
+          </div>
+          <div class="form-group">
+            <label>Veículo</label>
+            <input type="text" id="update-vehicle" required>
+          </div>
+          <div class="form-group">
+            <label>Cor</label>
+            <input type="text" id="update-color" required>
+          </div>
+          <div class="form-group">
+            <label>Placa</label>
+            <input type="text" id="update-plate" required style="text-transform: uppercase;">
+          </div>
+          <div class="form-group">
+            <label>Substituir Imagem</label>
+            <div class="custom-file-upload">
+              <input type="file" id="update-photo-file" accept="image/*">
+              <label for="update-photo-file"><i class="fa-solid fa-refresh"></i> Trocar Imagem</label>
+              <span id="update-file-name" style="opacity:0.5;">Manter foto atual</span>
+            </div>
+          </div>
+          <button type="submit" class="submit-btn" style="background:#16a34a; margin-top:10px;">Salvar Alterações</button>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; margin-top:25px;">
+          <button id="btn-logout" class="btn-secondary" style="background:#262626; color:white; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+          <button id="btn-delete-own-account" style="background:transparent; border:none; color:#dc2626; font-size:0.8rem; cursor:pointer; text-decoration:underline;">Excluir conta</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="app-view hidden-view">
+      <div id="admin-auth" class="glass-form glass">
+        <h3>Acesso Master Administrativo</h3>
+        <form id="adminLoginForm">
+          <div class="form-group">
+            <label>CPF Master</label>
+            <input type="text" id="admin-cpf" class="cpf-mask" required placeholder="000.000.000-00">
+          </div>
+          <div class="form-group">
+            <label>Chave de Acesso</label>
+            <input type="password" id="admin-password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="submit-btn" style="background:#16a34a;">Liberar Acesso</button>
+        </form>
+      </div>
+
+      <div id="admin-panel" class="hidden-view">
+        <div class="admin-nav-tabs">
+          <button id="tab-drivers-btn" class="active">Fila de Motoristas</button>
+          <button id="tab-complaints-btn">Ocorrências</button>
+        </div>
+
+        <div id="admin-drivers-section" class="admin-card glass">
+          <h3>Homologação de Cadastros</h3>
+          <div style="overflow-x:auto; margin-top:15px;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Prestador</th>
+                  <th>Veículo</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-queue"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-complaints-section" class="admin-card glass hidden-view">
+          <h3>Livro de Reclamações Recebidas</h3>
+          <div style="overflow-x:auto; margin-top:15px;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Autor</th>
+                  <th>Relato</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="admin-complaints-queue"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <button id="btn-admin-logout" class="submit-btn" style="background:#dc2626; margin-top:20px; max-width:200px;">Fechar Terminal</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bottom-tab-bar glass animate-blur">
+    <button class="tab-bar-item active" data-target="home">
+      <i class="fa-solid fa-house"></i>
+      <span>Início</span>
+    </button>
+    <button class="tab-bar-item" data-target="favorites">
+      <i class="fa-solid fa-heart"></i>
+      <span>Favoritos</span>
+    </button>
+    <button class="tab-bar-item" data-target="profile">
+      <i class="fa-solid fa-user-tie"></i>
+      <span>Painel Condutor</span>
+    </button>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
